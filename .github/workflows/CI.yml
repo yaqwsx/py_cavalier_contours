@@ -126,7 +126,9 @@ jobs:
 
   linux:
     name: Linux ${{ matrix.target }} wheel
-    runs-on: ubuntu-latest
+    # Docker on ubuntu-26.04 blocks networking in i386 containers. Use ubuntu-latest for x86 again
+    # once https://github.com/actions/runner-images/issues/14790 is fixed.
+    runs-on: ${{ matrix.target == 'x86' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     needs: validate
     timeout-minutes: 45
     strategy:
