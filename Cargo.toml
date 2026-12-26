@@ -20,8 +20,7 @@ cavalier_contours_ffi = { git = "https://github.com/jbuckmccready/cavalier_conto
 cavalier_contours = { git = "https://github.com/jbuckmccready/cavalier_contours", rev = "5268bea41b6877ffbffca0de1e71506f470c8d44" }
 
 [build-dependencies]
-cargo_metadata = "0.15.3"
-cbindgen = "0.29.2"
+cbindgen = { version = "0.29.2", default-features = false }
 
 [package.metadata.maturin]
 name = "py_cavalier_contours.py_cavalier_contours"

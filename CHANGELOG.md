@@ -33,6 +33,7 @@ First public release. Rust core: `cavalier_contours` commit
 ### Fixed
 
 - Return finite offsets for polylines with repeated vertices.
+- Build with current Cargo versions, which changed the build directory layout.
 - Preserve every polyline returned by multi-result boolean and offset operations.
 - Convert all native error statuses and null handles into Python exceptions.
 - Reject non-finite geometry inputs and invalid numerical tolerances.
