@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import Iterable, Union, Tuple, List, Any
+from typing import Iterable, Union, Tuple, List, Dict, Any
 from collections.abc import MutableSequence, Sized
 from itertools import zip_longest
 import math
@@ -41,6 +41,13 @@ def _positive_float(value: float, name: str) -> float:
     if result <= 0:
         raise ValueError(f"{name} must be greater than zero")
     return result
+
+
+def _choice(value: str, name: str, choices: Dict[str, int]) -> int:
+    if value not in choices:
+        allowed = ", ".join(repr(choice) for choice in choices)
+        raise ValueError(f"{name} must be one of {allowed}")
+    return choices[value]
 
 
 def _vertex(value: Any) -> Vertex:
@@ -217,7 +224,7 @@ class Polyline(MutableSequence[Vertex]):
         return self
 
     def __len__(self) -> int:
-        psize = ffi.new("uint32_t*")
+        psize = ffi.new("size_t*")
         status = lib.cavc_pline_get_vertex_count(self.native, psize)
         _check_status(status, "get polyline vertex count")
         return int(psize[0])
@@ -408,7 +415,7 @@ class Polyline(MutableSequence[Vertex]):
         free the original native list.
         """
         _check_handle(list_handle, "read polyline list")
-        count = ffi.new("uint32_t*")
+        count = ffi.new("size_t*")
         result: List[Polyline] = []
         try:
             status = lib.cavc_plinelist_get_count(list_handle, count)
@@ -431,24 +438,47 @@ class Polyline(MutableSequence[Vertex]):
         finally:
             lib.cavc_plinelist_f(list_handle)
 
+    _TOUCHING_LOOPS = {
+        "preserve": lib.CAVC_TOUCHING_LOOP_BEHAVIOR_PRESERVE,
+        "separate": lib.CAVC_TOUCHING_LOOP_BEHAVIOR_SEPARATE,
+    }
+    _COINCIDENT_SEGMENTS = {
+        "preserve": lib.CAVC_COINCIDENT_SEGMENT_BEHAVIOR_PRESERVE,
+        "discard": lib.CAVC_COINCIDENT_SEGMENT_BEHAVIOR_DISCARD,
+    }
 
     def offset(self, distance: float, handle_self_intersects: bool = True,
-        pos_equal_eps: float = 1e-5, slice_join_eps: float = 1e-5,
-        offset_dist_eps: float = 1e-5) -> List[Polyline]:
+        pos_equal_eps: float = 1e-5,
+        offset_dist_eps: float = 1e-5, *,
+        touching_loops: str = "preserve",
+        coincident_segments: str = "preserve") -> List[Polyline]:
         """
-        Compute offset.
+        Compute the parallel offset; positive distances lie to the left.
+
+        ``touching_loops`` controls result loops that touch at a tangent point:
+        - "preserve": keep them joined in one self-touching polyline
+        - "separate": return each loop as its own polyline
+
+        ``coincident_segments`` controls offset segments that lie exactly on
+        top of each other, such as a channel offset by half its width:
+        - "preserve": keep them in the result
+        - "discard": remove them
         """
         distance = _finite_float(distance, "distance")
         pos_equal_eps = _positive_float(pos_equal_eps, "pos_equal_eps")
-        slice_join_eps = _positive_float(slice_join_eps, "slice_join_eps")
         offset_dist_eps = _positive_float(offset_dist_eps, "offset_dist_eps")
+        touching_loop_behavior = _choice(
+            touching_loops, "touching_loops", self._TOUCHING_LOOPS)
+        coincident_segment_behavior = _choice(
+            coincident_segments, "coincident_segments", self._COINCIDENT_SEGMENTS)
         options = ffi.new("cavc_pline_parallel_offset_o*")
         status = lib.cavc_pline_parallel_offset_o_init(options)
         _check_status(status, "initialize polyline offset options")
         options.pos_equal_eps = pos_equal_eps
-        options.slice_join_eps = slice_join_eps
         options.offset_dist_eps = offset_dist_eps
         options.handle_self_intersects = handle_self_intersects
+        options.touching_loop_behavior = touching_loop_behavior
+        options.coincident_segment_behavior = coincident_segment_behavior
 
         result = ffi.new("cavc_plinelist**")
         status = lib.cavc_pline_parallel_offset(

@@ -171,10 +171,6 @@ class TestOffset:
         results = unit_square.offset(1.0)
         assert len(results) == 0
 
-    @pytest.mark.xfail(
-        strict=True,
-        reason="fixed after 0.7.0 on upstream master by cavalier_contours PR #81",
-    )
     def test_repeat_position_offset_stays_finite(self):
         polyline = Polyline([
             Vertex(0, 0), Vertex(20, 0), Vertex(20, 0),
@@ -188,6 +184,46 @@ class TestOffset:
         assert math.isfinite(results[0].area())
         assert math.isfinite(results[0].length())
         assert results[0].area() == pytest.approx(332.566370614359)
+
+    @pytest.fixture
+    def channel(self):
+        """Open rounded channel, 2 units wide, traversed along both walls."""
+        bulge = math.tan(math.pi / 8)
+        return Polyline([
+            Vertex(10, 2), Vertex(1, 2, bulge), Vertex(0.5, 1.5),
+            Vertex(0.5, 0.5, bulge), Vertex(1, 0), Vertex(10, 0),
+        ], closed=False)
+
+    def test_channel_offset_by_half_width_stays_connected(self, channel):
+        """Upstream 0.9.0 returned two separate halves here."""
+        results = channel.offset(1.0)
+
+        assert len(results) == 1
+        assert not results[0].closed
+        assert [(v.x, v.y) for v in results[0]] == [
+            pytest.approx((10, 1)), pytest.approx((1.5, 1)), pytest.approx((10, 1)),
+        ]
+
+    def test_coincident_segments_can_be_discarded(self, channel):
+        assert channel.offset(1.0, coincident_segments="discard") == []
+
+    def test_touching_loops_can_be_separated(self):
+        polyline = Polyline([
+            Vertex(0, 0), Vertex(20, 0), Vertex(20, 20), Vertex(12, 20),
+            Vertex(10, 2), Vertex(8, 20), Vertex(0, 20),
+        ])
+
+        joined = polyline.offset(1.0)
+        separate = polyline.offset(1.0, touching_loops="separate")
+
+        assert len(joined) == 1
+        assert len(separate) == 2
+        assert _total_area(separate) == pytest.approx(_total_area(joined))
+
+    @pytest.mark.parametrize("option", ["touching_loops", "coincident_segments"])
+    def test_unknown_offset_behavior_rejected(self, unit_square, option):
+        with pytest.raises(ValueError, match=option):
+            unit_square.offset(0.1, **{option: "bogus"})
 
 
 # ---------------------------------------------------------------------------

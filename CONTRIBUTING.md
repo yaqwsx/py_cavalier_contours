@@ -39,8 +39,11 @@ or generated CFFI packages.
 ## Releases
 
 1. Make sure CI is green on `main` and the Unreleased changelog is complete.
-2. Update the version in `Cargo.toml` and `Cargo.lock`.
-3. Move changelog entries into a dated release section and merge the change.
+2. Choose the version from the changes to the Python package, not from the
+   upstream version (see [SUPPORT.md](SUPPORT.md#versioning)), and update it in
+   `Cargo.toml` and `Cargo.lock`.
+3. Move changelog entries into a dated release section, state the Rust core
+   version or commit there, and merge the change.
 4. Create a signed tag named `vX.Y.Z`, exactly matching the Cargo version.
 5. Push the tag. CI builds and tests wheels and the source distribution before
    publishing through PyPI trusted publishing.

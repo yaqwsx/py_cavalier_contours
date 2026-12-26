@@ -47,7 +47,12 @@ fn main() {
     let header_path = target_dir_from_out_dir(&out_dir, &target).join("header.h");
 
     // Generate bindings from both the upstream FFI crate and our local extensions
+    let config = cbindgen::Config {
+        usize_is_size_t: true,
+        ..Default::default()
+    };
     let bindings = cbindgen::Builder::new()
+        .with_config(config)
         .with_no_includes()
         .with_language(cbindgen::Language::C)
         .with_crate(cavc_ffi_path)

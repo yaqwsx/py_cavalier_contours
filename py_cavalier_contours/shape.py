@@ -94,7 +94,7 @@ class Shape:
                            get_pline_vertex_data,
                            get_pline_is_closed) -> List[Polyline]:
         """Helper to extract polylines from a shape (CCW or CW)."""
-        count = ffi.new("uint32_t*")
+        count = ffi.new("size_t*")
         status = get_count(self.native, count)
         _check_status(status, "get shape polyline count")
 
@@ -102,7 +102,7 @@ class Shape:
         try:
             for i in range(count[0]):
                 # Get vertex count for this polyline
-                vcount = ffi.new("uint32_t*")
+                vcount = ffi.new("size_t*")
                 status = get_pline_count(self.native, i, vcount)
                 _check_status(status, "get shape polyline vertex count")
 
@@ -190,10 +190,10 @@ class Shape:
         return self.__copy__()
 
     def __repr__(self) -> str:
-        ccw_count = ffi.new("uint32_t*")
+        ccw_count = ffi.new("size_t*")
         status = lib.cavc_shape_get_ccw_count(self.native, ccw_count)
         _check_status(status, "get outer shape count")
-        cw_count = ffi.new("uint32_t*")
+        cw_count = ffi.new("size_t*")
         status = lib.cavc_shape_get_cw_count(self.native, cw_count)
         _check_status(status, "get shape hole count")
         return f"Shape(outer={ccw_count[0]}, holes={cw_count[0]})"
