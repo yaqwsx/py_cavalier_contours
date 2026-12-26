@@ -5,7 +5,7 @@ All notable user-visible changes are documented here. The project follows
 
 ## Unreleased
 
-## 0.1.0 - 2026-12-26
+## 0.1.0 - 2026-12-27
 
 First public release. Rust core: `cavalier_contours` commit
 [`5268bea`](https://github.com/jbuckmccready/cavalier_contours/commit/5268bea41b6877ffbffca0de1e71506f470c8d44)
