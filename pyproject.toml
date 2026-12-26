@@ -37,13 +37,11 @@ dependencies = ["cffi>=1.15.1"]
 [project.optional-dependencies]
 examples = ["matplotlib>=3.7"]
 dev = [
-  "build>=1.2",
+  "maturin>=1.9.3,<2.0",
   "mypy>=1.10",
   "pytest>=8",
   "pytest-cov>=5",
   "ruff>=0.9",
-  "twine>=5",
-  "types-cffi>=1.16",
 ]
 
 [project.urls]
