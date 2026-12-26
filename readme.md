@@ -143,7 +143,9 @@ maturin build --release --locked
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow and
-[SUPPORT.md](SUPPORT.md) for the compatibility policy. Rust dependency updates
+[SUPPORT.md](SUPPORT.md) for the versioning and compatibility policy. The package
+version is independent of the Rust library version; [CHANGELOG.md](CHANGELOG.md)
+records the Rust core used by each release. Rust dependency updates
 follow the gates in
 [docs/cavalier-contours-upgrade.md](docs/cavalier-contours-upgrade.md).
 

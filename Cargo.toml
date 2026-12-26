@@ -14,8 +14,10 @@ name = "py_cavalier_contours"
 crate-type = ["cdylib"]
 
 [dependencies]
-cavalier_contours_ffi = { git = "https://github.com/jbuckmccready/cavalier_contours", rev = "768834191e7f59903bbff21152878c6ed542c817"}
-cavalier_contours = { git = "https://github.com/jbuckmccready/cavalier_contours", rev = "768834191e7f59903bbff21152878c6ed542c817"}
+# The package version above is independent of the upstream crate version; see
+# "Versioning" in SUPPORT.md. Pinned to upstream master, 0.9.0 plus one offset fix.
+cavalier_contours_ffi = { git = "https://github.com/jbuckmccready/cavalier_contours", rev = "5268bea41b6877ffbffca0de1e71506f470c8d44" }
+cavalier_contours = { git = "https://github.com/jbuckmccready/cavalier_contours", rev = "5268bea41b6877ffbffca0de1e71506f470c8d44" }
 
 [build-dependencies]
 cargo_metadata = "0.15.3"

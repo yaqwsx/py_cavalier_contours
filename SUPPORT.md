@@ -23,6 +23,22 @@ Building from the source distribution requires Rust 1.88 or newer. The minimum
 supported Rust version is recorded in `Cargo.toml` and checked by Cargo before
 compilation.
 
+## Versioning
+
+`py_cavalier_contours` has its own version number. It is not related to the
+version of the Rust `cavalier_contours` library, and equal numbers have no
+special meaning.
+
+- The version describes the Python API. An upstream breaking change that does
+  not affect the Python API or documented behavior does not require a breaking
+  release here.
+- A release may contain any reviewed upstream release or commit, including an
+  unreleased one. Both Rust crates are always pinned to the same exact version
+  or full commit.
+- Every release records its Rust core in [CHANGELOG.md](CHANGELOG.md).
+- An update of the Rust core that intentionally changes geometry results is
+  released at least as a minor version.
+
 ## Compatibility
 
 The project follows semantic versioning. Before version 1.0, a minor release
